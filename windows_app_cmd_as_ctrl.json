@@ -6,11 +6,128 @@
             "manipulators": [
 
                 // ============================================================
-                // Zeichen — stehen vor den CTRL-Shortcuts damit sie Vorrang haben
+                // Spotlight: CMD+space passthrough (allow Spotlight to open)
                 // ============================================================
-
-                // left/right CMD → CTRL: Windows never sees the Windows key (prevents Start menu)
-                // Must be first so subsequent rules see CTRL, not CMD
+                // Preserve CMD+space for Spotlight (macOS Spotlight)
+                // Must come before general CMD→CTRL rules
+                {
+                    "type": "basic",
+                    "conditions": [
+                        {
+                            "type": "frontmost_application_if",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
+                        }
+                    ],
+                    "from": {
+                        "key_code": "space",
+                        "modifiers": {
+                            "mandatory": [
+                                "left_command"
+                            ],
+                            "optional": [
+                                "shift"
+                            ]
+                        }
+                    },
+                    "to": [
+                        {
+                            "key_code": "space",
+                            "modifiers": [
+                                "left_command"
+                            ]
+                        }
+                    ]
+                },
+                // Also preserve right CMD+space for consistency
+                {
+                    "type": "basic",
+                    "conditions": [
+                        {
+                            "type": "frontmost_application_if",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
+                        }
+                    ],
+                    "from": {
+                        "key_code": "space",
+                        "modifiers": {
+                            "mandatory": [
+                                "right_command"
+                            ],
+                            "optional": [
+                                "shift"
+                            ]
+                        }
+                    },
+                    "to": [
+                        {
+                            "key_code": "space",
+                            "modifiers": [
+                                "right_command"
+                            ]
+                        }
+                    ]
+                },
+                // ============================================================
+                // App Switcher: CMD+TAB passthrough (global, not Windows-app-specific)
+                // ============================================================
+                // These rules are NOT scoped to Windows.app so they always preserve
+                // CMD+TAB for macOS app switcher, preventing Windows.app rules from
+                // converting them to CTRL+TAB
+                // Preserve left CMD+TAB for macOS app switcher (globally)
+                {
+                    "type": "basic",
+                    "from": {
+                        "key_code": "tab",
+                        "modifiers": {
+                            "mandatory": [
+                                "left_command"
+                            ],
+                            "optional": [
+                                "shift"
+                            ]
+                        }
+                    },
+                    "to": [
+                        {
+                            "key_code": "tab",
+                            "modifiers": [
+                                "left_command"
+                            ]
+                        }
+                    ]
+                },
+                // Preserve right CMD+TAB for macOS app switcher (globally)
+                {
+                    "type": "basic",
+                    "from": {
+                        "key_code": "tab",
+                        "modifiers": {
+                            "mandatory": [
+                                "right_command"
+                            ],
+                            "optional": [
+                                "shift"
+                            ]
+                        }
+                    },
+                    "to": [
+                        {
+                            "key_code": "tab",
+                            "modifiers": [
+                                "right_command"
+                            ]
+                        }
+                    ]
+                },
+// ============================================================
+// Zeichen — stehen vor den CTRL-Shortcuts damit sie Vorrang haben
+// ============================================================
+// left/right CMD → CTRL: Windows never sees the Windows key (prevents Start menu)
+// Must be first so subsequent rules see CTRL, not CMD
                 {
                     "type": "basic",
                     "conditions": [
@@ -27,7 +144,11 @@
                             ]
                         }
                     },
-                    "to": [ { "key_code": "left_control" } ]
+                    "to": [
+                        {
+                            "key_code": "left_control"
+                        }
+                    ]
                 },
                 {
                     "type": "basic",
@@ -45,23 +166,11 @@
                             ]
                         }
                     },
-                    "to": [ { "key_code": "right_control" } ]
-                },
-
-                // CTRL+TAB: swallow — CMD was remapped to CTRL above, so this catches CMD+TAB
-                {
-                    "type": "basic",
-                    "conditions": [
+                    "to": [
                         {
-                            "type": "frontmost_application_if",
-                            "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
+                            "key_code": "right_control"
                         }
-                    ],
-                    "from": {
-                        "key_code": "tab",
-                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
-                    },
-                    "to": []
+                    ]
                 },
 
                 // @: Shift+2 → AltGr+Q (Windows German Layout)

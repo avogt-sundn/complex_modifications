@@ -293,7 +293,7 @@
                         }
                     ]
                 },
-                // < = key reported by EventViewer (Mac) -> < (Windows deutsch)
+                // < = Mac German key → non_us_backslash (Windows deutsch)
                 {
                     "type": "basic",
                     "conditions": [
@@ -317,11 +317,11 @@
                     },
                     "to": [
                         {
-                            "key_code": "grave_accent_and_tilde"
+                            "key_code": "non_us_backslash"
                         }
                     ]
                 },
-                // > = Shift+key reported by EventViewer (Mac) -> > (Windows deutsch)
+                // > = Shift+Mac German key → Shift+non_us_backslash (Windows deutsch)
                 {
                     "type": "basic",
                     "conditions": [
@@ -350,14 +350,15 @@
                     },
                     "to": [
                         {
-                            "key_code": "grave_accent_and_tilde",
+                            "key_code": "non_us_backslash",
                             "modifiers": [
                                 "shift"
                             ]
                         }
                     ]
                 },
-                // ^ = German Mac key -> dead key + space resolves to literal ^ on German Windows
+                // ^ = German Mac ^ key (non_us_backslash) → dead key on German Windows
+                // Only process if NOT coming from < remap (original key must have no modifiers)
                 {
                     "type": "basic",
                     "conditions": [
@@ -377,7 +378,10 @@
                         }
                     ],
                     "from": {
-                        "key_code": "non_us_backslash"
+                        "key_code": "non_us_backslash",
+                        "modifiers": {
+                            "optional": []
+                        }
                     },
                     "to": [
                         {
@@ -388,7 +392,7 @@
                         }
                     ]
                 },
-                // ° = Shift + German Mac key for ^/° -> Shift + German Windows ^/° key
+                // ° = Shift + German Mac ^ key → Shift + ^ on German Windows
                 {
                     "type": "basic",
                     "conditions": [
@@ -412,7 +416,8 @@
                         "modifiers": {
                             "mandatory": [
                                 "shift"
-                            ]
+                            ],
+                            "optional": []
                         }
                     },
                     "to": [
