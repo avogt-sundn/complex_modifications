@@ -2,8 +2,11 @@
 """Build Karabiner output files by concatenating rule files.
 
 Default behavior keeps backwards compatibility and builds ansi.json from singles/*.json
-as one merged rule. An optional --all-json mode builds one combined import file from
-all Karabiner source JSON files in this repository.
+as one merged rule. The optional --all-json mode writes separate merged import files
+for the stable macOS ANSI rules and the Windows.app-specific rules. The optional
+--unified mode writes a single merged import file containing both, since each
+manipulator's own conditions (device_if / frontmost_application_if/unless) already
+keep the macOS and Windows.app rules from interfering with each other.
 """
 
 from __future__ import annotations
@@ -11,6 +14,14 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+
+# Generated merge artifacts: never re-absorbed as a source file when building any output.
+GENERATED_OUTPUT_NAMES = {
+    "ansi.json",
+    "karabiner_all.json",
+    "windows_app_all.json",
+    "karabiner_unified.json",
+}
 
 
 def strip_jsonc(text: str) -> str:
@@ -78,29 +89,17 @@ def get_title(existing_output: Path, default_title: str) -> str:
     return default_title
 
 
-def build_all_sources(output_file: Path, default_title: str) -> None:
-    """Merge rules from all source JSON files into one Karabiner file.
-
-    Included sources:
-    - top-level windows_app*.json files
-    - singles/*.json files
-
-    Excluded sources:
-    - generated ansi.json (derived from singles)
-    - the output file itself
-    """
-    root = Path(".")
-    top_level_files = sorted(root.glob("windows_app*.json"))
-    single_files = sorted((root / "singles").glob("*.json"))
-    files = [*top_level_files, *single_files]
-
+def build_from_rule_files(files: list[Path], output_file: Path, default_title: str) -> None:
+    """Merge rules from the provided Karabiner source JSON files into one file."""
     output_resolved = output_file.resolve()
     files = [
-        path for path in files if path.resolve() != output_resolved and path.name != "ansi.json"
+        path
+        for path in files
+        if path.resolve() != output_resolved and path.name not in GENERATED_OUTPUT_NAMES
     ]
 
     if not files:
-        raise FileNotFoundError("No Karabiner source JSON files found to merge")
+        raise FileNotFoundError(f"No Karabiner source JSON files found to merge for {output_file}")
 
     merged_rules = []
     for path in files:
@@ -126,6 +125,53 @@ def build_all_sources(output_file: Path, default_title: str) -> None:
         json.dumps(result, indent=4, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+
+
+def get_windows_app_output(output_file: Path) -> Path:
+    if output_file.name == "karabiner_all.json":
+        return output_file.with_name("windows_app_all.json")
+
+    return output_file.with_name(
+        f"{output_file.stem}_windows_app{output_file.suffix or '.json'}"
+    )
+
+
+def build_all_sources(output_file: Path, default_title: str) -> tuple[Path, Path]:
+    """Build separate merged import files for macOS ANSI rules and Windows.app rules."""
+    root = Path(".")
+    macos_files = sorted((root / "singles").glob("*.json"))
+    windows_app_files = sorted(root.glob("windows_app*.json"))
+
+    if not macos_files:
+        raise FileNotFoundError("No macOS ANSI source JSON files found to merge")
+    if not windows_app_files:
+        raise FileNotFoundError("No Windows.app source JSON files found to merge")
+
+    windows_output = get_windows_app_output(output_file)
+
+    build_from_rule_files(macos_files, output_file, default_title)
+    build_from_rule_files(
+        windows_app_files,
+        windows_output,
+        "Windows App Mappings",
+    )
+
+    return output_file, windows_output
+
+
+def build_unified(output_file: Path, default_title: str) -> Path:
+    """Build one merged import file containing both macOS ANSI rules and Windows.app rules."""
+    root = Path(".")
+    macos_files = sorted((root / "singles").glob("*.json"))
+    windows_app_files = sorted(root.glob("windows_app*.json"))
+
+    if not macos_files:
+        raise FileNotFoundError("No macOS ANSI source JSON files found to merge")
+    if not windows_app_files:
+        raise FileNotFoundError("No Windows.app source JSON files found to merge")
+
+    build_from_rule_files([*macos_files, *windows_app_files], output_file, default_title)
+    return output_file
 
 
 def build(input_dir: Path, output_file: Path, default_title: str) -> None:
@@ -185,8 +231,16 @@ def parse_args() -> argparse.Namespace:
         "--all-json",
         action="store_true",
         help=(
-            "Build a single import file from all Karabiner source JSON files "
-            "(windows_app*.json + singles/*.json)."
+            "Build separate merged import files for macOS ANSI rules and "
+            "Windows.app-specific rules."
+        ),
+    )
+    parser.add_argument(
+        "--unified",
+        action="store_true",
+        help=(
+            "Build a single merged import file containing both macOS ANSI rules and "
+            "Windows.app-specific rules (default output: karabiner_unified.json)."
         ),
     )
     return parser.parse_args()
@@ -196,14 +250,20 @@ def main() -> None:
     args = parse_args()
     input_dir = Path(args.input_dir)
     output_file = Path(args.output)
+    default_title = args.default_title
 
-    if args.all_json and args.output == "ansi.json":
-        output_file = Path("karabiner_all.json")
-
-    if args.all_json:
-        build_all_sources(output_file, args.default_title)
+    if args.unified:
+        if args.output == "ansi.json":
+            output_file = Path("karabiner_unified.json")
+        if args.default_title == "ANSI-US MacOS Deutsch":
+            default_title = "ANSI-US MacOS Deutsch (incl. Windows.app)"
+        build_unified(output_file, default_title)
+    elif args.all_json:
+        if args.output == "ansi.json":
+            output_file = Path("karabiner_all.json")
+        build_all_sources(output_file, default_title)
     else:
-        build(input_dir, output_file, args.default_title)
+        build(input_dir, output_file, default_title)
 
 
 if __name__ == "__main__":
