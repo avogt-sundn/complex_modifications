@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""Build Karabiner output files by concatenating rule files.
-
-Default behavior keeps backwards compatibility and builds ansi.json from singles/*.json
-as one merged rule. The optional --all-json mode writes separate merged import files
-for the stable macOS ANSI rules and the Windows.app-specific rules, each keeping its
-per-file rule groups. The optional --unified mode writes a single merged import file
-containing both macOS and Windows.app manipulators collapsed into one rule, so Karabiner
-shows and toggles it as a single complex modification set; each manipulator's own
-conditions (device_if / frontmost_application_if/unless) keep the macOS and Windows.app
-behavior from interfering with each other even though they share one rule.
+"""Build karabiner_unified.json by merging singles/*.json and windows_app_singles/*.json
+into a single rule, so Karabiner shows and toggles it as one complex modification set.
+Each manipulator's own conditions (device_if / frontmost_application_if/unless) keep the
+macOS and Windows.app behavior from interfering with each other even though they share
+one rule.
 """
 
 from __future__ import annotations
@@ -17,13 +12,8 @@ import argparse
 import json
 from pathlib import Path
 
-# Generated merge artifacts: never re-absorbed as a source file when building any output.
-GENERATED_OUTPUT_NAMES = {
-    "ansi.json",
-    "karabiner_all.json",
-    "windows_app_all.json",
-    "karabiner_unified.json",
-}
+# Generated output: never re-absorbed as a source file when building.
+GENERATED_OUTPUT_NAMES = {"karabiner_unified.json"}
 
 
 def strip_jsonc(text: str) -> str:
@@ -91,76 +81,6 @@ def get_title(existing_output: Path, default_title: str) -> str:
     return default_title
 
 
-def build_from_rule_files(files: list[Path], output_file: Path, default_title: str) -> None:
-    """Merge rules from the provided Karabiner source JSON files into one file."""
-    output_resolved = output_file.resolve()
-    files = [
-        path
-        for path in files
-        if path.resolve() != output_resolved and path.name not in GENERATED_OUTPUT_NAMES
-    ]
-
-    if not files:
-        raise FileNotFoundError(f"No Karabiner source JSON files found to merge for {output_file}")
-
-    merged_rules = []
-    for path in files:
-        data = read_jsonc(path)
-        rules = data.get("rules")
-        if not isinstance(rules, list):
-            raise ValueError(f"Missing or invalid 'rules' in {path}")
-
-        for rule in rules:
-            if not isinstance(rule, dict):
-                raise ValueError(f"Invalid rule entry in {path}")
-            manipulators = rule.get("manipulators")
-            if not isinstance(manipulators, list):
-                raise ValueError(f"Missing or invalid 'manipulators' in a rule from {path}")
-            merged_rules.append(rule)
-
-    result = {
-        "title": get_title(output_file, default_title),
-        "rules": merged_rules,
-    }
-
-    output_file.write_text(
-        json.dumps(result, indent=4, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-
-
-def get_windows_app_output(output_file: Path) -> Path:
-    if output_file.name == "karabiner_all.json":
-        return output_file.with_name("windows_app_all.json")
-
-    return output_file.with_name(
-        f"{output_file.stem}_windows_app{output_file.suffix or '.json'}"
-    )
-
-
-def build_all_sources(output_file: Path, default_title: str) -> tuple[Path, Path]:
-    """Build separate merged import files for macOS ANSI rules and Windows.app rules."""
-    root = Path(".")
-    macos_files = sorted((root / "singles").glob("*.json"))
-    windows_app_files = sorted(root.glob("windows_app*.json"))
-
-    if not macos_files:
-        raise FileNotFoundError("No macOS ANSI source JSON files found to merge")
-    if not windows_app_files:
-        raise FileNotFoundError("No Windows.app source JSON files found to merge")
-
-    windows_output = get_windows_app_output(output_file)
-
-    build_from_rule_files(macos_files, output_file, default_title)
-    build_from_rule_files(
-        windows_app_files,
-        windows_output,
-        "Windows App Mappings",
-    )
-
-    return output_file, windows_output
-
-
 def merge_manipulators(files: list[Path]) -> list[dict]:
     """Collect manipulators from the given Karabiner source JSON files, in order."""
     merged_manipulators: list[dict] = []
@@ -179,36 +99,12 @@ def merge_manipulators(files: list[Path]) -> list[dict]:
     return merged_manipulators
 
 
-def build_single_rule(
-    files: list[Path], output_file: Path, default_title: str, description: str
-) -> None:
-    """Merge manipulators from the given files into a single rule.
-
-    A single rule shows up as one toggle in Karabiner's Complex Modifications list,
-    instead of one toggle per source file.
-    """
-    result = {
-        "title": get_title(output_file, default_title),
-        "rules": [
-            {
-                "description": description,
-                "manipulators": merge_manipulators(files),
-            }
-        ],
-    }
-
-    output_file.write_text(
-        json.dumps(result, indent=4, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-
-
 def build_unified(output_file: Path, default_title: str) -> Path:
-    """Build one merged import file containing both macOS ANSI rules and Windows.app rules,
-    collapsed into a single rule so Karabiner shows it as one complex modification set."""
+    """Build the single merged import file containing both macOS ANSI rules and
+    Windows.app rules, collapsed into one rule."""
     root = Path(".")
     macos_files = sorted((root / "singles").glob("*.json"))
-    windows_app_files = sorted(root.glob("windows_app*.json"))
+    windows_app_files = sorted((root / "windows_app_singles").glob("windows_app*.json"))
 
     if not macos_files:
         raise FileNotFoundError("No macOS ANSI source JSON files found to merge")
@@ -220,79 +116,44 @@ def build_unified(output_file: Path, default_title: str) -> Path:
         for path in [*macos_files, *windows_app_files]
         if path.name not in GENERATED_OUTPUT_NAMES
     ]
-    build_single_rule(
-        files,
-        output_file,
-        default_title,
-        "ANSI-US external keyboard: macOS + Windows.app (merged)",
+
+    result = {
+        "title": get_title(output_file, default_title),
+        "rules": [
+            {
+                "description": "ANSI-US external keyboard: macOS + Windows.app (merged)",
+                "manipulators": merge_manipulators(files),
+            }
+        ],
+    }
+
+    output_file.write_text(
+        json.dumps(result, indent=4, ensure_ascii=False) + "\n",
+        encoding="utf-8",
     )
     return output_file
 
 
-def build(input_dir: Path, output_file: Path, default_title: str) -> None:
-    files = sorted(input_dir.glob("*.json"))
-    if not files:
-        raise FileNotFoundError(f"No JSON files found in {input_dir}")
-
-    build_single_rule(files, output_file, default_title, "ANSI merged")
-
-
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Create Karabiner JSON by concatenating repository rule files."
-    )
-    parser.add_argument(
-        "--input-dir",
-        default="singles",
-        help="Directory containing per-rule JSON files (default: singles)",
+        description="Build karabiner_unified.json from singles/ + windows_app_singles/."
     )
     parser.add_argument(
         "--output",
-        default="ansi.json",
-        help="Output JSON file path (default: ansi.json)",
+        default="karabiner_unified.json",
+        help="Output JSON file path (default: karabiner_unified.json)",
     )
     parser.add_argument(
         "--default-title",
-        default="ANSI-US MacOS Deutsch",
+        default="ANSI-US MacOS Deutsch (incl. Windows.app)",
         help="Fallback title when output file does not already define one",
-    )
-    parser.add_argument(
-        "--all-json",
-        action="store_true",
-        help=(
-            "Build separate merged import files for macOS ANSI rules and "
-            "Windows.app-specific rules."
-        ),
-    )
-    parser.add_argument(
-        "--unified",
-        action="store_true",
-        help=(
-            "Build a single merged import file containing both macOS ANSI rules and "
-            "Windows.app-specific rules (default output: karabiner_unified.json)."
-        ),
     )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    input_dir = Path(args.input_dir)
-    output_file = Path(args.output)
-    default_title = args.default_title
-
-    if args.unified:
-        if args.output == "ansi.json":
-            output_file = Path("karabiner_unified.json")
-        if args.default_title == "ANSI-US MacOS Deutsch":
-            default_title = "ANSI-US MacOS Deutsch (incl. Windows.app)"
-        build_unified(output_file, default_title)
-    elif args.all_json:
-        if args.output == "ansi.json":
-            output_file = Path("karabiner_all.json")
-        build_all_sources(output_file, default_title)
-    else:
-        build(input_dir, output_file, default_title)
+    build_unified(Path(args.output), args.default_title)
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ The Windows.app scenario adds a further layer: keystrokes sent into Windows.app 
 
 ## Structure
 
-All rule files live in `singles/`, one file per key group. Each file has this shape:
+Rule source files live in `singles/` (macOS ANSI rules) and `windows_app_singles/` (Windows.app-only rules), one file per key group. Each file has this shape:
 
 ```json
 {
@@ -32,7 +32,7 @@ The format is **JSONC** (JSON with `// line comments`), which Karabiner-Elements
 
 ## Universal condition
 
-Every manipulator applies only to **external keyboards**:
+Every manipulator in `singles/` applies only to **external keyboards**:
 
 ```json
 "conditions": [{
@@ -42,6 +42,11 @@ Every manipulator applies only to **external keyboards**:
 ```
 
 This leaves the built-in German keyboard untouched.
+
+`windows_app_singles/` files diverge from this on purpose: most of
+`windows_app_cmd_as_ctrl.json` applies to **all** keyboards (CMD shortcuts should work
+from either), and `windows_app_german_mac.json` targets the **built-in** keyboard
+specifically (it exists to translate *that* keyboard's combos). See the table below.
 
 ## Files in `singles/`
 
@@ -61,7 +66,23 @@ This leaves the built-in German keyboard untouched.
 | `ansi_umlaut_cmd.json` | CMD/OPT shortcuts to type ä Ä ö Ö ü Ü ß |
 | `ansi_function_keys.json` | Brightness keys → F1/F2; CMD+space → F4; dictation → F5 |
 | `ansi_consumer_keys.json` | F1/F2 → brightness decrement/increment (Fn mode, inverse direction) |
-| `windows_app_cmd_as_ctrl.json` | **Windows App only:** CMD → CTRL (left+right); bundle ID `com.microsoft.rdc.macos` |
+
+## Files in `windows_app_singles/`
+
+Windows.app-only rules (bundle ID `com.microsoft.rdc.macos`). Most manipulators carry a
+`frontmost_application_if` condition scoping them to Windows.app; the CMD+Tab passthrough
+in `windows_app_cmd_as_ctrl.json` is a deliberate exception that must fire globally so
+macOS app-switching isn't hijacked.
+
+| File | Maps |
+|------|------|
+| `windows_app_cmd_as_ctrl.json` | CMD → CTRL (left+right); assorted CTRL shortcuts and German-character remaps for Windows German layout |
+| `windows_app_ansi_extern.json` | External ANSI keyboard → Windows German layout character combos |
+| `windows_app_german_mac.json` | Built-in Mac German keyboard → Windows German layout equivalents |
+
+## Import file
+
+Only `karabiner_unified.json` (top-level, merged from `singles/` + `windows_app_singles/` via `python3 build_ansi.py`) is meant to be imported into Karabiner-Elements. See `IMPORT_PATHS.md`.
 
 ## Key code reference
 
@@ -84,6 +105,7 @@ Karabiner uses its own key code names. Common ones relevant here:
 1. Identify the key code the ANSI keyboard sends (`from`).
 2. Find which key+modifier combo produces the desired character under German macOS layout (`to`).
 3. If the mapping only applies inside Windows.app, add a `frontmost_application_if` condition alongside the `device_if` condition.
-4. Add a manipulator to the appropriate file in `singles/`, or create a new file following the existing structure.
+4. Add a manipulator to the appropriate file in `singles/` (macOS) or `windows_app_singles/` (Windows.app-only), or create a new file following the existing structure.
 5. Always include the `device_if` / `is_built_in_keyboard: false` condition.
 6. Add a `// comment` above each manipulator indicating the character it produces.
+7. Regenerate `karabiner_unified.json` with `python3 build_ansi.py`.

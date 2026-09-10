@@ -174,7 +174,7 @@
                         }
                     ]
                 },
-                // CMD; -> ä
+                // CMD' -> ä
                 {
                     "type": "basic",
                     "conditions": [
@@ -201,7 +201,7 @@
                         }
                     ]
                 },
-                // CMD; -> Ä
+                // CMD' -> Ä
                 {
                     "type": "basic",
                     "conditions": [
