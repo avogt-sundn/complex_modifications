@@ -2,7 +2,7 @@
     "title": "ANSI-US MacOS Deutsch (incl. Windows.app)",
     "rules": [
         {
-            "description": "ANSI Angles",
+            "description": "ANSI-US external keyboard: macOS + Windows.app (merged)",
             "manipulators": [
                 {
                     "type": "basic",
@@ -123,12 +123,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI CMDs",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -158,12 +153,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "Sondertasten auf den F-keys mit Fn aktivieren",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -205,12 +195,7 @@
                             "consumer_key_code": "display_brightness_decrement"
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI Gleich",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -260,12 +245,7 @@
                             "key_code": "close_bracket"
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI function keys aktivieren",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -356,12 +336,7 @@
                             "key_code": "f5"
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI Tilde",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -414,12 +389,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI hyphen",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -469,12 +439,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI Plus",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -533,12 +498,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI Umlaute per CMD",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -758,12 +718,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI Y/Z Swap",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -815,12 +770,7 @@
                             "key_code": "y"
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI Backslash",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -886,12 +836,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI Klammern eckig geschweift",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -1021,12 +966,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI Semikolon und Komma",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -1132,12 +1072,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "ANSI Numbers Shift",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -1338,12 +1273,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "Windows App: (ansi extern) → (deutsch Windows)",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -1773,12 +1703,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "Windows App: Umlaute und CTRL-Shortcuts via CMD (alle Tastaturen)",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [
@@ -2977,7 +2902,45 @@
                     },
                     "to": [
                         {
-                            "key_code": "hyphen",
+                            "key_code": "keypad_hyphen",
+                            "modifiers": [
+                                "left_control"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "basic",
+                    "conditions": [
+                        {
+                            "type": "frontmost_application_if",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
+                        },
+                        {
+                            "type": "device_if",
+                            "identifiers": [
+                                {
+                                    "is_built_in_keyboard": true
+                                }
+                            ]
+                        }
+                    ],
+                    "from": {
+                        "key_code": "hyphen",
+                        "modifiers": {
+                            "mandatory": [
+                                "control"
+                            ],
+                            "optional": [
+                                "any"
+                            ]
+                        }
+                    },
+                    "to": [
+                        {
+                            "key_code": "keypad_hyphen",
                             "modifiers": [
                                 "left_control"
                             ]
@@ -3193,12 +3156,7 @@
                             ]
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "description": "Windows App: (deutsch Mac) → (deutsch Windows)",
-            "manipulators": [
+                },
                 {
                     "type": "basic",
                     "conditions": [

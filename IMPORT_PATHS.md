@@ -4,7 +4,7 @@ This repository provides both a **unified import file** and **separated import f
 
 ## Recommended: single unified import
 
-Import **`karabiner_unified.json`** to get all 17 rule groups (macOS ANSI rules + Windows.app rules) in one import. Each manipulator carries its own `device_if` / `frontmost_application_if` / `frontmost_application_unless` conditions, so the macOS and Windows.app rule groups never interfere with each other even though they live in the same file — you can enable/disable each rule group independently in Karabiner's UI either way.
+Import **`karabiner_unified.json`** to get every mapping (macOS ANSI rules + Windows.app rules) collapsed into a **single rule**, so it shows up as one toggle in Karabiner's Complex Modifications list — no need to enable a long list of separate rule groups. Each manipulator still carries its own `device_if` / `frontmost_application_if` / `frontmost_application_unless` conditions, so the macOS and Windows.app behavior never interferes even though everything shares one rule.
 
 Regenerate it with:
 
