@@ -403,7 +403,11 @@
                         }
                     ],
                     "from": {
-                        "key_code": "hyphen"
+                        "key_code": "hyphen",
+                        "modifiers": {
+                            "mandatory": [],
+                            "optional": []
+                        }
                     },
                     "to": [
                         {
@@ -450,6 +454,12 @@
                                     "is_built_in_keyboard": false
                                 }
                             ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
                         }
                     ],
                     "from": {
@@ -480,6 +490,12 @@
                                     "is_built_in_keyboard": false
                                 }
                             ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
                         }
                     ],
                     "from": {
@@ -509,6 +525,12 @@
                                     "is_built_in_keyboard": false
                                 }
                             ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
                         }
                     ],
                     "from": {
@@ -534,6 +556,12 @@
                                 {
                                     "is_built_in_keyboard": false
                                 }
+                            ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
                             ]
                         }
                     ],
@@ -561,6 +589,12 @@
                                     "is_built_in_keyboard": false
                                 }
                             ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
                         }
                     ],
                     "from": {
@@ -586,6 +620,12 @@
                                 {
                                     "is_built_in_keyboard": false
                                 }
+                            ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
                             ]
                         }
                     ],
@@ -617,6 +657,12 @@
                                     "is_built_in_keyboard": false
                                 }
                             ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
                         }
                     ],
                     "from": {
@@ -642,6 +688,12 @@
                                 {
                                     "is_built_in_keyboard": false
                                 }
+                            ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
                             ]
                         }
                     ],
@@ -673,6 +725,12 @@
                                     "is_built_in_keyboard": false
                                 }
                             ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
                         }
                     ],
                     "from": {
@@ -698,6 +756,12 @@
                                 {
                                     "is_built_in_keyboard": false
                                 }
+                            ]
+                        },
+                        {
+                            "type": "frontmost_application_unless",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
                             ]
                         }
                     ],
@@ -2917,21 +2981,13 @@
                             "bundle_identifiers": [
                                 "^com\\.microsoft\\.rdc\\.macos$"
                             ]
-                        },
-                        {
-                            "type": "device_if",
-                            "identifiers": [
-                                {
-                                    "is_built_in_keyboard": true
-                                }
-                            ]
                         }
                     ],
                     "from": {
                         "key_code": "hyphen",
                         "modifiers": {
                             "mandatory": [
-                                "control"
+                                "left_control"
                             ],
                             "optional": [
                                 "any"

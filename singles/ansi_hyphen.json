@@ -4,7 +4,9 @@
         {
             "description": "ANSI hyphen",
             "manipulators": [
-                // -
+                // - (bare only: omitting "modifiers" would match ANY modifier state
+                // and pass it through, hijacking CTRL/CMD+- in Windows.app before the
+                // windows_app-specific handling ever sees the key)
                 {
                     "type": "basic",
                     "conditions": [
@@ -18,7 +20,11 @@
                         }
                     ],
                     "from": {
-                        "key_code": "hyphen"
+                        "key_code": "hyphen",
+                        "modifiers": {
+                            "mandatory": [],
+                            "optional": []
+                        }
                     },
                     "to": [
                         {

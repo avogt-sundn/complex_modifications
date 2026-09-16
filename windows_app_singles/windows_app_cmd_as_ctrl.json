@@ -770,23 +770,28 @@
                     "to": [ { "key_code": "keypad_hyphen", "modifiers": [ "left_control" ] } ]
                 },
 
-                // CTRL+- (Mac internal keyboard, no CMD involved): same fix as above,
-                // so plain CTRL+- also reaches Windows as CTRL+- instead of typing "ß"
+                // CTRL+- after CMD→left CTRL: use an explicit left modifier because
+                // Windows App receives left_control from the preceding remap.
                 {
                     "type": "basic",
                     "conditions": [
                         {
                             "type": "frontmost_application_if",
-                            "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
-                        },
-                        {
-                            "type": "device_if",
-                            "identifiers": [ { "is_built_in_keyboard": true } ]
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
                         }
                     ],
                     "from": {
                         "key_code": "hyphen",
-                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
+                        "modifiers": {
+                            "mandatory": [
+                                "left_control"
+                            ],
+                            "optional": [
+                                "any"
+                            ]
+                        }
                     },
                     "to": [ { "key_code": "keypad_hyphen", "modifiers": [ "left_control" ] } ]
                 },
