@@ -1,0 +1,46 @@
+{
+    "title": "Windows App: internes MacBook Ctrl-Minus",
+    "rules": [
+        {
+            "description": "Windows App: internes MacBook Ctrl+- als Ctrl+Keypad-Minus",
+            "manipulators": [
+                {
+                    "type": "basic",
+                    "conditions": [
+                        {
+                            "type": "frontmost_application_if",
+                            "bundle_identifiers": [
+                                "^com\\.microsoft\\.rdc\\.macos$"
+                            ]
+                        },
+                        {
+                            "type": "device_if",
+                            "identifiers": [
+                                {
+                                    "is_built_in_keyboard": true
+                                }
+                            ]
+                        }
+                    ],
+                    "from": {
+                        "key_code": "hyphen",
+                        "modifiers": {
+                            "mandatory": [
+                                "left_control"
+                            ],
+                            "optional": []
+                        }
+                    },
+                    "to": [
+                        {
+                            "key_code": "keypad_hyphen",
+                            "modifiers": [
+                                "left_control"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
