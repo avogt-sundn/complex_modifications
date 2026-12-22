@@ -138,17 +138,13 @@
                     "to": [ { "key_code": "hyphen" } ]
                 },
 
-                // -: external CMD+[ / CTRL+[
+                // ü: CMD+[
                 {
                     "type": "basic",
                     "conditions": [
                         {
                             "type": "frontmost_application_if",
                             "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
-                        },
-                        {
-                            "type": "device_if",
-                            "identifiers": [ { "is_built_in_keyboard": false } ]
                         }
                     ],
                     "from": {
@@ -158,26 +154,7 @@
                             ]
                         }
                     },
-                    "to": [ { "key_code": "keypad_hyphen", "modifiers": [ "left_control" ] } ]
-                },
-
-                {
-                    "type": "basic",
-                    "conditions": [
-                        {
-                            "type": "frontmost_application_if",
-                            "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
-                        },
-                        {
-                            "type": "device_if",
-                            "identifiers": [ { "is_built_in_keyboard": false } ]
-                        }
-                    ],
-                    "from": {
-                        "key_code": "open_bracket",
-                        "modifiers": { "mandatory": [ "command" ] }
-                    },
-                    "to": [ { "key_code": "keypad_hyphen", "modifiers": [ "left_control" ] } ]
+                    "to": [ { "key_code": "open_bracket" } ]
                 },
 
                 // Ü: CMD+Shift+[

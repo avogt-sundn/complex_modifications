@@ -1988,14 +1988,6 @@
                             "bundle_identifiers": [
                                 "^com\\.microsoft\\.rdc\\.macos$"
                             ]
-                        },
-                        {
-                            "type": "device_if",
-                            "identifiers": [
-                                {
-                                    "is_built_in_keyboard": false
-                                }
-                            ]
                         }
                     ],
                     "from": {
@@ -2008,45 +2000,7 @@
                     },
                     "to": [
                         {
-                            "key_code": "keypad_hyphen",
-                            "modifiers": [
-                                "left_control"
-                            ]
-                        }
-                    ]
-                },
-                {
-                    "type": "basic",
-                    "conditions": [
-                        {
-                            "type": "frontmost_application_if",
-                            "bundle_identifiers": [
-                                "^com\\.microsoft\\.rdc\\.macos$"
-                            ]
-                        },
-                        {
-                            "type": "device_if",
-                            "identifiers": [
-                                {
-                                    "is_built_in_keyboard": false
-                                }
-                            ]
-                        }
-                    ],
-                    "from": {
-                        "key_code": "open_bracket",
-                        "modifiers": {
-                            "mandatory": [
-                                "command"
-                            ]
-                        }
-                    },
-                    "to": [
-                        {
-                            "key_code": "keypad_hyphen",
-                            "modifiers": [
-                                "left_control"
-                            ]
+                            "key_code": "open_bracket"
                         }
                     ]
                 },
