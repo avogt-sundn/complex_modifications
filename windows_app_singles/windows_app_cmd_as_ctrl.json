@@ -693,6 +693,63 @@
                     "to": [ { "key_code": "equal_sign", "modifiers": [ "left_control" ] } ]
                 },
 
+                // -: Zoom verkleinern (external CMD+- or CTRL+-)
+                // keypad_hyphen avoids the layout-dependent hyphen key reaching Windows as ß.
+                {
+                    "type": "basic",
+                    "conditions": [
+                        {
+                            "type": "frontmost_application_if",
+                            "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
+                        },
+                        {
+                            "type": "device_if",
+                            "identifiers": [ { "is_built_in_keyboard": false } ]
+                        }
+                    ],
+                    "from": {
+                        "key_code": "hyphen",
+                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                    },
+                    "to": [ { "key_code": "keypad_hyphen", "modifiers": [ "left_control" ] } ]
+                },
+                {
+                    "type": "basic",
+                    "conditions": [
+                        {
+                            "type": "frontmost_application_if",
+                            "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
+                        },
+                        {
+                            "type": "device_if",
+                            "identifiers": [ { "is_built_in_keyboard": false } ]
+                        }
+                    ],
+                    "from": {
+                        "key_code": "hyphen",
+                        "modifiers": { "mandatory": [ "left_control" ], "optional": [ "any" ] }
+                    },
+                    "to": [ { "key_code": "keypad_hyphen", "modifiers": [ "left_control" ] } ]
+                },
+                {
+                    "type": "basic",
+                    "conditions": [
+                        {
+                            "type": "frontmost_application_if",
+                            "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
+                        },
+                        {
+                            "type": "device_if",
+                            "identifiers": [ { "is_built_in_keyboard": false } ]
+                        }
+                    ],
+                    "from": {
+                        "key_code": "hyphen",
+                        "modifiers": { "mandatory": [ "right_control" ], "optional": [ "any" ] }
+                    },
+                    "to": [ { "key_code": "keypad_hyphen", "modifiers": [ "left_control" ] } ]
+                },
+
                 // 0: Zoom zurücksetzen (CTRL+0)
                 {
                     "type": "basic",
