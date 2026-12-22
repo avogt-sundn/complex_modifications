@@ -5,129 +5,55 @@
             "description": "Windows App: Umlaute und CTRL-Shortcuts via CMD (alle Tastaturen)",
             "manipulators": [
 
-                // ============================================================
-                // Spotlight: CMD+space passthrough (allow Spotlight to open)
-                // ============================================================
-                // Preserve CMD+space for Spotlight (macOS Spotlight)
-                // Must come before general CMD→CTRL rules
+                // CMD+SHIFT+TAB: macOS App Switcher rückwärts
                 {
                     "type": "basic",
                     "conditions": [
                         {
                             "type": "frontmost_application_if",
-                            "bundle_identifiers": [
-                                "^com\\.microsoft\\.rdc\\.macos$"
-                            ]
+                            "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
                         }
                     ],
                     "from": {
-                        "key_code": "space",
-                        "modifiers": {
-                            "mandatory": [
-                                "left_command"
-                            ],
-                            "optional": [
-                                "shift"
-                            ]
-                        }
+                        "key_code": "tab",
+                        "modifiers": { "mandatory": [ "control", "shift" ] }
                     },
-                    "to": [
-                        {
-                            "key_code": "space",
-                            "modifiers": [
-                                "left_command"
-                            ]
-                        }
-                    ]
+                    "to": [ { "key_code": "tab", "modifiers": [ "left_command", "left_shift" ] } ]
                 },
-                // Also preserve right CMD+space for consistency
+
+                // CMD+TAB: macOS App Switcher
                 {
                     "type": "basic",
                     "conditions": [
                         {
                             "type": "frontmost_application_if",
-                            "bundle_identifiers": [
-                                "^com\\.microsoft\\.rdc\\.macos$"
-                            ]
+                            "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
                         }
                     ],
                     "from": {
-                        "key_code": "space",
-                        "modifiers": {
-                            "mandatory": [
-                                "right_command"
-                            ],
-                            "optional": [
-                                "shift"
-                            ]
-                        }
+                        "key_code": "tab",
+                        "modifiers": { "mandatory": [ "control" ] }
                     },
-                    "to": [
-                        {
-                            "key_code": "space",
-                            "modifiers": [
-                                "right_command"
-                            ]
-                        }
-                    ]
+                    "to": [ { "key_code": "tab", "modifiers": [ "left_command" ] } ]
                 },
-                // ============================================================
-                // App Switcher: CMD+TAB passthrough (global, not Windows-app-specific)
-                // ============================================================
-                // These rules are NOT scoped to Windows.app so they always preserve
-                // CMD+TAB for macOS app switcher, preventing Windows.app rules from
-                // converting them to CTRL+TAB
-                // Preserve left CMD+TAB for macOS app switcher (globally)
+
+                // CMD+SPACE: macOS Spotlight
                 {
                     "type": "basic",
-                    "from": {
-                        "key_code": "tab",
-                        "modifiers": {
-                            "mandatory": [
-                                "left_command"
-                            ],
-                            "optional": [
-                                "shift"
-                            ]
-                        }
-                    },
-                    "to": [
+                    "conditions": [
                         {
-                            "key_code": "tab",
-                            "modifiers": [
-                                "left_command"
-                            ]
+                            "type": "frontmost_application_if",
+                            "bundle_identifiers": [ "^com\\.microsoft\\.rdc\\.macos$" ]
                         }
-                    ]
-                },
-                // Preserve right CMD+TAB for macOS app switcher (globally)
-                {
-                    "type": "basic",
+                    ],
                     "from": {
-                        "key_code": "tab",
-                        "modifiers": {
-                            "mandatory": [
-                                "right_command"
-                            ],
-                            "optional": [
-                                "shift"
-                            ]
-                        }
+                        "key_code": "spacebar",
+                        "modifiers": { "mandatory": [ "control" ] }
                     },
-                    "to": [
-                        {
-                            "key_code": "tab",
-                            "modifiers": [
-                                "right_command"
-                            ]
-                        }
-                    ]
+                    "to": [ { "key_code": "spacebar", "modifiers": [ "left_command" ] } ]
                 },
-// ============================================================
-// Zeichen — stehen vor den CTRL-Shortcuts damit sie Vorrang haben
-// ============================================================
-// left/right CMD → CTRL: Windows never sees the Windows key (prevents Start menu)
-// Must be first so subsequent rules see CTRL, not CMD
+
+                // CMD → CTRL: prevents Windows from receiving the Windows key
                 {
                     "type": "basic",
                     "conditions": [
@@ -138,17 +64,9 @@
                     ],
                     "from": {
                         "key_code": "left_command",
-                        "modifiers": {
-                            "optional": [
-                                "any"
-                            ]
-                        }
+                        "modifiers": { "optional": [ "any" ] }
                     },
-                    "to": [
-                        {
-                            "key_code": "left_control"
-                        }
-                    ]
+                    "to": [ { "key_code": "left_control" } ]
                 },
                 {
                     "type": "basic",
@@ -160,17 +78,9 @@
                     ],
                     "from": {
                         "key_code": "right_command",
-                        "modifiers": {
-                            "optional": [
-                                "any"
-                            ]
-                        }
+                        "modifiers": { "optional": [ "any" ] }
                     },
-                    "to": [
-                        {
-                            "key_code": "right_control"
-                        }
-                    ]
+                    "to": [ { "key_code": "right_control" } ]
                 },
 
                 // @: Shift+2 → AltGr+Q (Windows German Layout)
@@ -201,7 +111,7 @@
                 // Umlaute — stehen vor den CTRL-Shortcuts damit sie Vorrang haben
                 // ============================================================
 
-                // ß: CTRL+/ (CMD was already remapped to CTRL above)
+                // ß: CMD+/ → hyphen (Windows German layout)
                 {
                     "type": "basic",
                     "conditions": [
@@ -220,12 +130,15 @@
                     ],
                     "from": {
                         "key_code": "slash",
-                        "modifiers": { "mandatory": [ "control" ] }
+                        "modifiers": {
+                            "mandatory": [ "control"
+                            ]
+                        }
                     },
                     "to": [ { "key_code": "hyphen" } ]
                 },
 
-                // ü: CTRL+[ (CMD was already remapped to CTRL above)
+                // ü: CMD+[
                 {
                     "type": "basic",
                     "conditions": [
@@ -236,12 +149,15 @@
                     ],
                     "from": {
                         "key_code": "open_bracket",
-                        "modifiers": { "mandatory": [ "control" ] }
+                        "modifiers": {
+                            "mandatory": [ "control"
+                            ]
+                        }
                     },
                     "to": [ { "key_code": "open_bracket" } ]
                 },
 
-                // Ü: CTRL+Shift+[
+                // Ü: CMD+Shift+[
                 {
                     "type": "basic",
                     "conditions": [
@@ -252,12 +168,16 @@
                     ],
                     "from": {
                         "key_code": "open_bracket",
-                        "modifiers": { "mandatory": [ "control", "shift" ] }
+                        "modifiers": {
+                            "mandatory": [ "control",
+                                "shift"
+                            ]
+                        }
                     },
                     "to": [ { "key_code": "open_bracket", "modifiers": [ "left_shift" ] } ]
                 },
 
-                // ö: CTRL+;
+                // ö: CMD+;
                 {
                     "type": "basic",
                     "conditions": [
@@ -268,12 +188,15 @@
                     ],
                     "from": {
                         "key_code": "semicolon",
-                        "modifiers": { "mandatory": [ "control" ] }
+                        "modifiers": {
+                            "mandatory": [ "control"
+                            ]
+                        }
                     },
                     "to": [ { "key_code": "semicolon" } ]
                 },
 
-                // Ö: CTRL+Shift+;
+                // Ö: CMD+Shift+;
                 {
                     "type": "basic",
                     "conditions": [
@@ -284,12 +207,16 @@
                     ],
                     "from": {
                         "key_code": "semicolon",
-                        "modifiers": { "mandatory": [ "control", "shift" ] }
+                        "modifiers": {
+                            "mandatory": [ "control",
+                                "shift"
+                            ]
+                        }
                     },
                     "to": [ { "key_code": "semicolon", "modifiers": [ "left_shift" ] } ]
                 },
 
-                // ä: CTRL+'
+                // ä: CMD+'
                 {
                     "type": "basic",
                     "conditions": [
@@ -300,12 +227,15 @@
                     ],
                     "from": {
                         "key_code": "quote",
-                        "modifiers": { "mandatory": [ "control" ] }
+                        "modifiers": {
+                            "mandatory": [ "control"
+                            ]
+                        }
                     },
                     "to": [ { "key_code": "quote" } ]
                 },
 
-                // Ä: CTRL+Shift+'
+                // Ä: CMD+Shift+'
                 {
                     "type": "basic",
                     "conditions": [
@@ -316,7 +246,11 @@
                     ],
                     "from": {
                         "key_code": "quote",
-                        "modifiers": { "mandatory": [ "control", "shift" ] }
+                        "modifiers": {
+                            "mandatory": [ "control",
+                                "shift"
+                            ]
+                        }
                     },
                     "to": [ { "key_code": "quote", "modifiers": [ "left_shift" ] } ]
                 },
@@ -338,7 +272,7 @@
                     ],
                     "from": {
                         "key_code": "a",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "a", "modifiers": [ "left_control" ] } ]
                 },
@@ -354,7 +288,7 @@
                     ],
                     "from": {
                         "key_code": "c",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "c", "modifiers": [ "left_control" ] } ]
                 },
@@ -370,7 +304,7 @@
                     ],
                     "from": {
                         "key_code": "v",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "v", "modifiers": [ "left_control" ] } ]
                 },
@@ -386,7 +320,7 @@
                     ],
                     "from": {
                         "key_code": "x",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "x", "modifiers": [ "left_control" ] } ]
                 },
@@ -402,7 +336,7 @@
                     ],
                     "from": {
                         "key_code": "y",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "z", "modifiers": [ "left_control" ] } ]
                 },
@@ -418,7 +352,7 @@
                     ],
                     "from": {
                         "key_code": "z",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "y", "modifiers": [ "left_control" ] } ]
                 },
@@ -434,7 +368,7 @@
                     ],
                     "from": {
                         "key_code": "s",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "s", "modifiers": [ "left_control" ] } ]
                 },
@@ -450,7 +384,7 @@
                     ],
                     "from": {
                         "key_code": "f",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "f", "modifiers": [ "left_control" ] } ]
                 },
@@ -466,7 +400,7 @@
                     ],
                     "from": {
                         "key_code": "h",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "h", "modifiers": [ "left_control" ] } ]
                 },
@@ -482,7 +416,7 @@
                     ],
                     "from": {
                         "key_code": "g",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "g", "modifiers": [ "left_control" ] } ]
                 },
@@ -498,7 +432,7 @@
                     ],
                     "from": {
                         "key_code": "n",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "n", "modifiers": [ "left_control" ] } ]
                 },
@@ -514,7 +448,7 @@
                     ],
                     "from": {
                         "key_code": "o",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "o", "modifiers": [ "left_control" ] } ]
                 },
@@ -530,7 +464,7 @@
                     ],
                     "from": {
                         "key_code": "w",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "w", "modifiers": [ "left_control" ] } ]
                 },
@@ -546,7 +480,7 @@
                     ],
                     "from": {
                         "key_code": "t",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "t", "modifiers": [ "left_control" ] } ]
                 },
@@ -562,7 +496,7 @@
                     ],
                     "from": {
                         "key_code": "r",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "r", "modifiers": [ "left_control" ] } ]
                 },
@@ -578,7 +512,7 @@
                     ],
                     "from": {
                         "key_code": "l",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "l", "modifiers": [ "left_control" ] } ]
                 },
@@ -594,7 +528,7 @@
                     ],
                     "from": {
                         "key_code": "d",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "d", "modifiers": [ "left_control" ] } ]
                 },
@@ -610,7 +544,7 @@
                     ],
                     "from": {
                         "key_code": "b",
-                        "modifiers": { "mandatory": [ "command", "option" ] }
+                        "modifiers": { "mandatory": [ "control", "option" ] }
                     },
                     "to": [ { "key_code": "b", "modifiers": [ "left_control", "left_alt" ] } ]
                 },
@@ -626,7 +560,7 @@
                     ],
                     "from": {
                         "key_code": "b",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "b", "modifiers": [ "left_control" ] } ]
                 },
@@ -642,7 +576,7 @@
                     ],
                     "from": {
                         "key_code": "i",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "i", "modifiers": [ "left_control" ] } ]
                 },
@@ -658,7 +592,7 @@
                     ],
                     "from": {
                         "key_code": "u",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "u", "modifiers": [ "left_control" ] } ]
                 },
@@ -674,7 +608,7 @@
                     ],
                     "from": {
                         "key_code": "k",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "k", "modifiers": [ "left_control" ] } ]
                 },
@@ -690,7 +624,7 @@
                     ],
                     "from": {
                         "key_code": "p",
-                        "modifiers": { "mandatory": [ "command", "shift" ] }
+                        "modifiers": { "mandatory": [ "control", "shift" ] }
                     },
                     "to": [ { "key_code": "p", "modifiers": [ "left_control", "left_shift" ] } ]
                 },
@@ -706,7 +640,7 @@
                     ],
                     "from": {
                         "key_code": "p",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "p", "modifiers": [ "left_control" ] } ]
                 },
@@ -722,7 +656,7 @@
                     ],
                     "from": {
                         "key_code": "j",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "j", "modifiers": [ "left_control" ] } ]
                 },
@@ -738,7 +672,7 @@
                     ],
                     "from": {
                         "key_code": "e",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "e", "modifiers": [ "left_control" ] } ]
                 },
@@ -754,7 +688,7 @@
                     ],
                     "from": {
                         "key_code": "equal_sign",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "equal_sign", "modifiers": [ "left_control" ] } ]
                 },
@@ -770,7 +704,7 @@
                     ],
                     "from": {
                         "key_code": "0",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "0", "modifiers": [ "left_control" ] } ]
                 },
@@ -786,7 +720,7 @@
                     ],
                     "from": {
                         "key_code": "left_arrow",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "left_arrow", "modifiers": [ "left_control" ] } ]
                 },
@@ -802,7 +736,7 @@
                     ],
                     "from": {
                         "key_code": "right_arrow",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "right_arrow", "modifiers": [ "left_control" ] } ]
                 },
@@ -818,7 +752,7 @@
                     ],
                     "from": {
                         "key_code": "up_arrow",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "up_arrow", "modifiers": [ "left_control" ] } ]
                 },
@@ -834,7 +768,7 @@
                     ],
                     "from": {
                         "key_code": "down_arrow",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "down_arrow", "modifiers": [ "left_control" ] } ]
                 },
@@ -850,7 +784,7 @@
                     ],
                     "from": {
                         "key_code": "delete_or_backspace",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "delete_or_backspace", "modifiers": [ "left_control" ] } ]
                 },
@@ -866,7 +800,7 @@
                     ],
                     "from": {
                         "key_code": "delete_forward",
-                        "modifiers": { "mandatory": [ "command" ], "optional": [ "any" ] }
+                        "modifiers": { "mandatory": [ "control" ], "optional": [ "any" ] }
                     },
                     "to": [ { "key_code": "delete_forward", "modifiers": [ "left_control" ] } ]
                 }
